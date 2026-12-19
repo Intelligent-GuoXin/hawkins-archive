@@ -1,0 +1,37 @@
+# 霍金斯档案馆 · Hawkins Archive
+
+[进入《怪奇物语》中文专题站](https://intelligent-guoxin.github.io/hawkins-archive/)
+
+从 1983 年失踪的男孩开始，跟着霍金斯的伙伴们走完五季故事。本站为非官方剧集导览，包含 AI 辅助创作的插画与改编漫画。章节小标题由本站自拟，漫画气泡为情境改写。
+
+![霍金斯的夜空](media/share.jpg)
+
+## 从哪里开始
+
+- 初次观看可从[第一季](https://intelligent-guoxin.github.io/hawkins-archive/#season/1)开始。防剧透默认开启，单篇解锁只影响当前阅读内容。后续剧集的开场介绍会涉及前情。
+- [人物关系图](https://intelligent-guoxin.github.io/hawkins-archive/#network/1)支持切换中心人物。32 份档案按身份分列，人物长图合并为 31 篇。
+- [逐集漫画](https://intelligent-guoxin.github.io/hawkins-archive/#comics)覆盖五季 42 集。每集均有六格漫画和文字版剧情，书架另收录五张分季长图和人物故事。全员图鉴可从人物关系图打开。
+- 按 `/` 搜索，`Esc` 关闭窗口，左右方向键翻页。打开档案后可以复制地址栏链接分享，防剧透偏好和最近阅读记录仅保存在本机浏览器。
+
+## 本地预览与发布
+
+项目使用原生 HTML、CSS 和 JavaScript，无需构建、数据库或 API 密钥。可在仓库根目录运行以下命令，再访问 [本地预览](http://localhost:8080)。
+
+```sh
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+GitHub Pages 的发布源为 `main` 分支根目录，`.nojekyll` 保留纯静态发布方式。资源使用相对路径。若迁移站点，请同步更新 `index.html` 的社交分享图地址和本文档链接。
+
+| 文件 | 内容 |
+| --- | --- |
+| `index.html` | 首页、导航和阅读窗口 |
+| `styles.css`、`reader.css` | 视觉样式、阅读器与响应式布局 |
+| `archive-data.js` | 各季和分集资料、人物关系、世界观与剧透分层 |
+| `app.js` | 搜索、阅读器、链接导航和 Web Audio 环境音 |
+| `media/` | 插画、头像、海报和按需加载的 WebP 长图 |
+| `fonts/` | 本地字体子集和随附的 SIL Open Font License |
+
+## 资料
+
+本项目与 Netflix 及主创团队无隶属关系，相关剧名、角色和商标归各权利人所有。可前往 [Netflix](https://www.netflix.com/title/80057281) 观看剧集。剧情参考 Netflix Tudum 的[第一季](https://www.netflix.com/tudum/articles/stranger-things-season-1-recap)、[第二季](https://www.netflix.com/tudum/articles/stranger-things-season-2-recap)、[第三季](https://www.netflix.com/tudum/articles/stranger-things-season-3-recap)、[第四季](https://www.netflix.com/tudum/articles/stranger-things-season-4-recap)回顾和[第五季结局解读](https://www.netflix.com/tudum/articles/stranger-things-5-episode-8-ending-explained)。

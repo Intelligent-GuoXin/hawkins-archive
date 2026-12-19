@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <title>怪奇物语 · 霍金斯档案馆</title>
+  <meta name="description" content="从 1983 年威尔失踪的雨夜出发，走进《怪奇物语》的霍金斯。探索五季 42 集、人物关系、世界观与逐集漫画。支持防剧透阅读。">
+  <meta property="og:title" content="霍金斯档案馆 · 怪奇物语">
+  <meta property="og:description" content="五季故事、人物关系与 42 集漫画，一次走进霍金斯。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://intelligent-guoxin.github.io/hawkins-archive/media/share.jpg">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="media/hawkins.webp" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/serif.woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="reader.css">
+  <script src="archive-data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#seasons">跳到五季故事</a>
+  <header class="mast" id="mast">
+    <div class="wrap mast-inner">
+      <a href="#home" class="brand" aria-label="霍金斯档案馆首页">
+        <img src="mark.svg" width="40" height="40" alt="">
+        <span>霍金斯档案馆<small lang="en">HAWKINS ARCHIVE</small></span>
+      </a>
+      <nav id="nav" aria-label="主导航">
+        <a href="#home" aria-current="page">首页</a><a href="#seasons">分季剧情</a>
+        <a href="#people">人物档案</a><a href="#world">世界观</a><a href="#library">漫画书架</a>
+      </nav>
+      <div class="tools">
+        <button class="icon-btn" data-action="search" aria-label="搜索档案" title="搜索档案 ( / )"><span data-icon="search"></span></button>
+        <i class="divider"></i>
+        <button class="spoiler-switch" data-action="spoilers" role="switch" aria-checked="true" title="隐藏关键情节和人物结局"><span>防剧透</span><i></i></button>
+        <button id="burger" class="icon-btn" data-action="menu" aria-label="导航菜单" aria-controls="nav" aria-expanded="false"><span data-icon="menu"></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="home" aria-labelledby="series">
+      <div class="hero-art"></div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="series-mark">
+            <h1 id="series">怪奇物语</h1>
+            <div class="subtitle" lang="en">STRANGER THINGS</div>
+          </div>
+          <div class="meta"><span>2016 – 2025</span><i></i><span>5 季</span><i></i><span>42 集</span><i></i><span>科幻 · 悬疑 · 冒险</span></div>
+          <p>1983 年，印第安纳州的霍金斯小镇。一个男孩在回家路上离奇失踪。伙伴们循着线索走进森林，遇见了一个拥有超能力的女孩。</p>
+          <div class="hero-actions">
+            <button class="btn primary" data-action="season" data-value="1"><span data-icon="book"></span>开始探索</button>
+            <button class="btn ghost" data-action="network" data-value="1"><span data-icon="network"></span>人物关系图</button>
+          </div>
+        </div>
+        <button class="radio" data-action="audio" aria-pressed="false" aria-label="播放环境音" title="播放原创合成器氛围音乐">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span>环境音</span><span id="audio-state" data-icon="mute"></span>
+        </button>
+      </div>
+    </section>
+    <noscript><p class="wrap">请启用 JavaScript 来浏览档案。也可以直接查看<a href="media/books/S01.webp">第一季长图（含剧透）</a>。</p></noscript>
+    <section class="wrap block first" id="seasons">
+      <div class="section-line">
+        <h2>五季故事 <span>SEASONS</span></h2>
+        <button class="text-link" data-action="catalog"><span data-icon="list"></span>全部 42 集<span data-icon="right"></span></button>
+      </div>
+      <div id="seasons-grid" class="posters"></div>
+    </section>
+    <section class="wrap block" id="people">
+      <div class="section-line">
+        <h2>人物档案 <span>CHARACTERS</span></h2>
+        <button class="text-link" data-action="network" data-value="1"><span data-icon="network"></span>人物关系图<span data-icon="right"></span></button>
+      </div>
+      <div class="tabs" id="groups" aria-label="人物分组"></div>
+      <div id="cast" class="cast-grid"></div>
+    </section>
+    <section class="wrap block" id="world">
+      <div class="section-line">
+        <h2>世界观 <span>THE WORLD</span></h2>
+        <div class="nav-pair"><button class="icon-btn" data-action="world-prev" aria-label="上一组主题"><span data-icon="left"></span></button><button class="icon-btn" data-action="world-next" aria-label="下一组主题"><span data-icon="right"></span></button></div>
+      </div>
+      <div class="world-track" id="locations" tabindex="0" aria-label="世界观主题"></div>
+    </section>
+    <section class="wrap block" id="library">
+      <div class="section-line"><h2>漫画书架 <span>COMICS</span></h2></div>
+      <div class="shelf" id="shelf"></div>
+      <div id="resume"></div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <div><b>霍金斯档案馆</b><p>《怪奇物语》非官方中文剧集导览。漫画为剧情改编，气泡为情境创作。</p></div>
+      <div class="outlinks"><button data-action="about">关于本站</button><a rel="noopener" target="_blank" href="https://www.netflix.com/title/80057281">在 Netflix 观看 <span data-icon="out"></span></a><a class="icon-btn" href="#home" aria-label="回到顶部"><span data-icon="up"></span></a></div>
+    </div>
+  </footer>
+  <dialog id="panel" aria-labelledby="panel-heading">
+    <div class="modal-top">
+      <button class="icon-btn" data-action="back" id="back" aria-label="上一级"><span data-icon="left"></span></button>
+      <h2 id="panel-heading"></h2>
+      <div class="modal-tools">
+        <button class="spoiler-switch" data-action="spoilers" role="switch" aria-checked="true"><span>防剧透</span><i></i></button>
+        <button class="icon-btn" data-action="close" aria-label="关闭" autofocus><span data-icon="close"></span></button>
+      </div>
+    </div>
+    <div class="pane" id="pane" tabindex="-1"></div>
+    <div id="bar"></div>
+    <div id="notice" role="status"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#08090b">
   <title>怪奇物语 · 霍金斯档案馆</title>
-  <meta name="description" content="从 1983 年威尔失踪的雨夜出发，走进《怪奇物语》的霍金斯。探索五季 42 集、人物关系、世界观与逐集漫画。支持防剧透阅读。">
+  <meta name="description" content="从 1983 年威尔失踪的雨夜出发，沿着《怪奇物语》五季时间线，探索 42 个关键事件、人物关系、世界观与分镜漫画。支持防剧透阅读。">
   <meta property="og:title" content="霍金斯档案馆 · 怪奇物语">
   <meta property="og:description" content="五季故事、人物关系与 42 集漫画，一次走进霍金斯。">
   <meta property="og:type" content="website">
@@ -15,8 +15,11 @@
   <link rel="preload" as="font" type="font/woff2" href="fonts/serif.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="timeline.css">
   <script src="archive-data.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="timeline-data.js" defer></script>
+  <script src="timeline.js" defer></script>
+  <script src="app.js?v=timeline-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#seasons">跳到五季故事</a>
@@ -27,7 +30,7 @@
         <span>霍金斯档案馆<small lang="en">HAWKINS ARCHIVE</small></span>
       </a>
       <nav id="nav" aria-label="主导航">
-        <a href="#home" aria-current="page">首页</a><a href="#seasons">分季剧情</a>
+        <a href="#home" aria-current="page">首页</a><a href="#timeline">时间线</a><a href="#seasons">分季剧情</a>
         <a href="#people">人物档案</a><a href="#world">世界观</a><a href="#library">漫画书架</a>
       </nav>
       <div class="tools">
@@ -50,7 +53,7 @@
           <div class="meta"><span>2016 – 2025</span><i></i><span>5 季</span><i></i><span>42 集</span><i></i><span>科幻 · 悬疑 · 冒险</span></div>
           <p>1983 年，印第安纳州的霍金斯小镇。一个男孩在回家路上离奇失踪。伙伴们循着线索走进森林，遇见了一个拥有超能力的女孩。</p>
           <div class="hero-actions">
-            <button class="btn primary" data-action="season" data-value="1"><span data-icon="book"></span>开始探索</button>
+            <a class="btn primary" href="#timeline"><span data-icon="timeline"></span>探索时间线</a>
             <button class="btn ghost" data-action="network" data-value="1"><span data-icon="network"></span>人物关系图</button>
           </div>
         </div>
@@ -61,7 +64,32 @@
       </div>
     </section>
     <noscript><p class="wrap">请启用 JavaScript 来浏览档案。也可以直接查看<a href="media/books/S01.webp">第一季长图（含剧透）</a>。</p></noscript>
-    <section class="wrap block first" id="seasons">
+    <section class="wrap block first" id="timeline" aria-labelledby="time-heading">
+      <div class="section-line">
+        <h2 id="time-heading">故事时间线 <span>TIMELINE</span></h2>
+        <div class="timeline-tools">
+          <button class="filter-toggle" data-action="filters" aria-expanded="false" aria-controls="time-filters"><span data-icon="sliders"></span><span id="filter-label">筛选</span></button>
+          <button id="saved" data-action="saved" aria-pressed="false"><span data-icon="bookmark"></span>收藏<span id="saved-count">0</span></button>
+          <div class="nav-pair">
+            <button class="icon-btn" data-action="earlier" aria-label="前一组事件"><span data-icon="left"></span></button>
+            <button class="icon-btn" data-action="later" aria-label="后一组事件"><span data-icon="right"></span></button>
+          </div>
+        </div>
+      </div>
+      <div id="time-filters" hidden>
+        <label>人物<select id="who" aria-label="筛选人物"></select></label>
+        <label>主题<select id="what" aria-label="筛选主题"></select></label>
+        <button class="text-link" data-action="reset-time">重置</button>
+      </div>
+      <div id="years" aria-label="按故事年份定位"></div>
+      <div id="time-cards" tabindex="0" aria-label="时间线事件，可用左右键切换"></div>
+      <div class="time-bottom">
+        <div id="progress" role="status"></div>
+        <button class="text-link" data-action="continue-time" hidden>继续探索<span data-icon="right"></span></button>
+        <button class="text-link" data-action="random"><span data-icon="shuffle"></span>随机事件</button>
+      </div>
+    </section>
+    <section class="wrap block" id="seasons">
       <div class="section-line">
         <h2>五季故事 <span>SEASONS</span></h2>
         <button class="text-link" data-action="catalog"><span data-icon="list"></span>全部 42 集<span data-icon="right"></span></button>

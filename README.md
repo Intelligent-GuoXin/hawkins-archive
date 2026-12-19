@@ -8,10 +8,12 @@
 
 ## 从哪里开始
 
+- [交互时间线](https://intelligent-guoxin.github.io/hawkins-archive/#timeline)以各季主线发生的年份串起 1983 至 1987 年的 42 个事件。可按年份跳转，按人物、主题筛选，收藏感兴趣的事件，或让「随机事件」带你重温一幕。
+- 打开[红雾中的随身听](https://intelligent-guoxin.github.io/hawkins-archive/#event/S04E04)试试。点击头像查看人物档案，展开「相关事件」可沿个人经历继续阅读。解锁分镜后，点选格号或在手机上左右滑动画面可以翻看该集全部六格。复制链接不会分享个人的解锁状态。
 - 初次观看可从[第一季](https://intelligent-guoxin.github.io/hawkins-archive/#season/1)开始。防剧透默认开启，单篇解锁只影响当前阅读内容。后续剧集的开场介绍会涉及前情。
 - [人物关系图](https://intelligent-guoxin.github.io/hawkins-archive/#network/1)支持切换中心人物。32 份档案按身份分列，人物长图合并为 31 篇。
 - [逐集漫画](https://intelligent-guoxin.github.io/hawkins-archive/#comics)覆盖五季 42 集。每集均有六格漫画和文字版剧情，书架另收录五张分季长图和人物故事。全员图鉴可从人物关系图打开。
-- 按 `/` 搜索，`Esc` 关闭窗口，左右方向键翻页。打开档案后可以复制地址栏链接分享，防剧透偏好和最近阅读记录仅保存在本机浏览器。
+- 按 `/` 搜索，`Esc` 关闭窗口，左右方向键翻页。打开档案后可以复制地址栏链接分享，防剧透偏好、事件收藏和阅读记录仅保存在本机浏览器。
 
 ## 本地预览与发布
 
@@ -28,6 +30,8 @@ GitHub Pages 的发布源为 `main` 分支根目录，`.nojekyll` 保留纯静�
 | `index.html` | 首页、导航和阅读窗口 |
 | `styles.css`、`reader.css` | 视觉样式、阅读器与响应式布局 |
 | `archive-data.js` | 各季和分集资料、人物关系、世界观与剧透分层 |
+| `timeline-data.js` | 每集的事件、出场人物、剧透人物和六个分镜的纵向偏移量，偏移量以长图宽度为单位 |
+| `timeline.js`、`timeline.css` | 时间线、筛选、收藏、分镜阅读与进度 |
 | `app.js` | 搜索、阅读器、链接导航和 Web Audio 环境音 |
 | `media/` | 插画、头像、海报和按需加载的 WebP 长图 |
 | `fonts/` | 本地字体子集和随附的 SIL Open Font License |

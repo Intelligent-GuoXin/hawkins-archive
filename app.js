@@ -11,6 +11,11 @@ const uniqueCast = characters.filter((c,i) => characters.findIndex(x => x.key ==
 const volumes = [episodes, uniqueCast, seasons, [{key:'cast',name:'全剧人物图鉴'}]];
 const collection = key => volumes.find(items => items.some(x => x.key === key));
 const icons = {
+  map:'M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17',
+  pin:'M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
+  down:'m5 9 7 7 7-7', plus:'M4 12h16M12 4v16', minus:'M4 12h16',
+  fit:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
   timeline:'M3 5h11a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h12m-3-3 3 3-3 3M7 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   bookmark:'M5 4q0-1.5 1.5-1.5h11Q19 2.5 19 4v17l-7-4.7L5 21z',
@@ -79,6 +84,7 @@ function start() {
   $('#groups').innerHTML = tabs([...groups,'全部'],'group',0);
   syncGuard();
   timeline.init();
+  atlas.init();
   drawCast(0);
   track.innerHTML = world.map(w => '<button class="topic" '+action('topic',w.id)+'>'+img('world/'+w.id)+'<b><small>'+w.en+'</small>'+w.name+'</b></button>').join('');
   $('#shelf').innerHTML = [
@@ -199,9 +205,10 @@ function readView(key) {
   if (safe()) return [title,'<div class="gate">'+icon('lock')+'<h3>这张长图含有剧透</h3><p>继续将显示'+(item.ep?'本集的完整剧情':item.group?'人物经历与结局':item.title?'本季关键情节和结局':'全剧人物关系与结局')+'，其他档案仍会隐藏剧透。</p><div class="actions centered">'+btn('reveal','','只看这一篇')+btn('back','','返回','left','ghost')+'</div></div>'];
   save('last',key);
   resume();
+  const path='media/books/'+key+'.webp'+(key==='S03E03'?'?v=map-1':'');
   return [title,
-    '<div class="sheet"><img id="long-page" alt="'+title+'长图" src="media/books/'+key+'.webp"></div>'+
-    '<a class="original" target="_blank" rel="noopener" href="media/books/'+key+'.webp">在新标签页查看大图 '+icon('out')+'</a>',
+    '<div class="sheet"><img id="long-page" alt="'+title+'长图" src="'+path+'"></div>'+
+    '<a class="original" target="_blank" rel="noopener" href="'+path+'">在新标签页查看大图 '+icon('out')+'</a>',
     turn('read',set,i,x=>x.key,item.ep?'集':item.title?'季':'篇')];
 }
 function results() {
@@ -215,6 +222,7 @@ function results() {
   const es = term ? episodes.filter(e=>match(e.key,'s'+e.s+'e'+e.ep,'第'+e.s+'季第'+e.ep+'集',seasons[e.s-1].name+'第'+e.ep+'集',titleOf(e),e.intro,protectedMode?'':e.title)) : [];
   found.innerHTML = (cs.length ? head(term?'人物档案':'从人物开始')+people(cs.map(c=>c.id)):'')+
     (ss.length ? head('五季故事')+ss.map(s=>row('season',s.id,'seasons/'+s.id,s.date,s.name+' · '+s.title)).join(''):'')+
+    (term ? atlas.matches(match):'')+
     (ws.length ? head('世界观')+ws.map(w=>row('topic',w.id,'world/'+w.id,w.en,w.name)).join(''):'')+
     (term ? timeline.matches(match):'')+(es.length ? head('分集故事 · '+es.length)+episodeList(es):'');
   if (!found.children.length) found.innerHTML = '<p class="empty">没有找到相关档案，试试「小十一」「霍金斯」或「S01E01」。</p>';
@@ -224,6 +232,7 @@ function about() {
   const articles = seasons.map(s=>'<a rel="noopener" target="_blank" href="'+tudum+(s.id===5?'stranger-things-5-episode-8-ending-explained':'stranger-things-season-'+s.id+'-recap')+'">'+s.name+(s.id===5?'结局解读':'回顾')+icon('out')+'</a>').join('');
   return ['关于本站','<div class="about">'+caption('Hawkins Archive')+'<h3>霍金斯档案馆</h3><p>这是一份为《怪奇物语》观众制作的非官方中文导览，与 Netflix 及主创团队无隶属关系。故事依据剧集整理，章节小标题为本站自拟。插画由 AI 辅助创作，漫画对白是为阅读改写的情境对白。</p>'+
     head('第一次来到霍金斯？')+'<p>建议从第一季开始，按集浏览。防剧透开启时会收起关键反转和结局，但后续剧集的开场介绍可能包含前情。防剧透偏好和最近阅读的长图仅保存在此浏览器。</p>'+
+    head('霍金斯地图')+'<p>这是一张剧情示意图，地点的相对位置为阅读方便而设计。点选标记可以按集回看事件，放大后可拖动地图。镇外、异界与记忆中的场景均有单独说明。</p>'+
     head('故事时间线')+'<p>选择年份或按人物、主题筛选。每个事件对应一格漫画，展开后可以阅读同集的其余五格。收藏和浏览进度仅保存在当前浏览器，分享链接不会改变对方的防剧透设置。</p>'+
     head('快捷键')+'<p>按 / 搜索，Esc 关闭窗口，方向键 ← 和 → 翻篇。环境音由浏览器实时合成，默认静音。</p>'+
     head('Netflix Tudum 官方资料')+'<div class="sources">'+articles+'</div></div>'];
@@ -286,6 +295,16 @@ function validRoute(type,value) {
 }
 function restoreRoute() {
   const [type,value='',extra] = location.hash.slice(1).split('/');
+  if (type==='map' && atlas.has(value,extra)) {
+    if (panel.open) clearPanel();
+    atlas.restore(value,extra);
+    return;
+  }
+  if (type==='event' && extra && atlas.has(extra,value)) {
+    if (!history.state?.archive) history.replaceState(null,'',location.pathname+location.search);
+    open(type,value,true,undefined,extra);
+    return;
+  }
   if (extra!==undefined || !validRoute(type,value)) {
     if (panel.open) clearPanel();
     return;
@@ -294,17 +313,17 @@ function restoreRoute() {
   open(type,value,true);
 }
 addEventListener('popstate',restoreRoute);
-const routeFor=({type,value})=>'#'+type+(value ? '/'+value : '');
-function open(type,value='',replace=false,sequence) {
+const routeFor=({type,value,place})=>'#'+type+(value ? '/'+value : '')+(place ? '/'+place : '');
+function open(type,value='',replace=false,sequence,place) {
   menu(false);
   if (!replace && panel.open) {
     historyStack.push({...current,scroll:pane.scrollTop,relatedOpen:!!pane.querySelector('.related[open]')});
     if (historyStack.length>60) historyStack.shift();
   }
-  const url=routeFor({type,value});
+  const url=routeFor({type,value,place});
   if (history.state?.archive) history.replaceState({archive:true},'',url);
   else history.pushState({archive:true},'',url);
-  current = {type,value,sequence};
+  current = {type,value,sequence,place};
   render();
 }
 function close() {
@@ -330,6 +349,7 @@ function toggleGuard() {
   save('guard',protectedMode?'on':'off');
   syncGuard();
   timeline.resetGuard(panel.open ? [...historyStack,current] : []);
+  atlas.update();
   drawCast($$('#groups button').findIndex(b=>b.getAttribute('aria-pressed')==='true'));
   resume();
   if (panel.open) {
@@ -392,6 +412,7 @@ document.addEventListener('click',event=>{
   if (!control || control.id!=='burger') menu(false);
   if (!control) return;
   const {action:type,value}=control.dataset;
+  if (atlas.handle(type,value)) return;
   if (timeline.handle(type,value,control,current)) return;
   switch(type) {
     case 'menu': return menu(!$('#mast').classList.contains('open'));
@@ -432,9 +453,15 @@ document.addEventListener('keydown',e=>{
     if (button) { e.preventDefault(); button.click(); }
   } else if (e.key==='Escape') menu(false);
 });
+const atlas = window.createAtlas({
+  seasons, episode, action, icon, people, open, img, head, guard:()=>protectedMode, announce,
+  dismiss:()=>{ if (panel.open) clearPanel(); },
+  illustrate:m=>timeline.illustration(m,m.scene,true,true),
+  locate:(key,id)=>timeline.locate(key,id)
+});
 const timeline = window.createTimeline({
   seasons, characters, episode, cast, safe, guard:()=>protectedMode, icon, img,
-  action, btn, row, head, people, turn, caption, get, save, announce, open
+  action, btn, row, head, people, turn, caption, get, save, announce, open, atlas
 });
 start();
 restoreRoute();

@@ -7,7 +7,7 @@
   <title>怪奇物语 · 霍金斯档案馆</title>
   <meta name="description" content="从 1983 年威尔失踪的雨夜出发，沿着《怪奇物语》五季时间线，探索 42 个关键事件、人物关系、世界观与分镜漫画。支持防剧透阅读。">
   <meta property="og:title" content="霍金斯档案馆 · 怪奇物语">
-  <meta property="og:description" content="五季故事、人物关系与 42 集漫画，一次走进霍金斯。">
+  <meta property="og:description" content="探索霍金斯小镇地图，沿着五季时间线阅读 42 集漫画与人物故事。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://intelligent-guoxin.github.io/hawkins-archive/media/share.jpg">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -16,13 +16,16 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="reader.css">
   <link rel="stylesheet" href="timeline.css">
-  <script src="archive-data.js" defer></script>
+  <link rel="stylesheet" href="atlas.css">
+  <script src="archive-data.js?v=map-1" defer></script>
   <script src="timeline-data.js" defer></script>
-  <script src="timeline.js" defer></script>
-  <script src="app.js?v=timeline-1" defer></script>
+  <script src="places.js" defer></script>
+  <script src="atlas.js" defer></script>
+  <script src="timeline.js?v=map-1" defer></script>
+  <script src="app.js?v=map-1" defer></script>
 </head>
 <body>
-  <a class="skip" href="#seasons">跳到五季故事</a>
+  <a class="skip" href="#map">跳到小镇地图</a>
   <header class="mast" id="mast">
     <div class="wrap mast-inner">
       <a href="#home" class="brand" aria-label="霍金斯档案馆首页">
@@ -30,7 +33,7 @@
         <span>霍金斯档案馆<small lang="en">HAWKINS ARCHIVE</small></span>
       </a>
       <nav id="nav" aria-label="主导航">
-        <a href="#home" aria-current="page">首页</a><a href="#timeline">时间线</a><a href="#seasons">分季剧情</a>
+        <a href="#home" aria-current="page">首页</a><a href="#map">小镇地图</a><a href="#timeline">时间线</a><a href="#seasons">分季剧情</a>
         <a href="#people">人物档案</a><a href="#world">世界观</a><a href="#library">漫画书架</a>
       </nav>
       <div class="tools">
@@ -53,7 +56,8 @@
           <div class="meta"><span>2016 – 2025</span><i></i><span>5 季</span><i></i><span>42 集</span><i></i><span>科幻 · 悬疑 · 冒险</span></div>
           <p>1983 年，印第安纳州的霍金斯小镇。一个男孩在回家路上离奇失踪。伙伴们循着线索走进森林，遇见了一个拥有超能力的女孩。</p>
           <div class="hero-actions">
-            <a class="btn primary" href="#timeline"><span data-icon="timeline"></span>探索时间线</a>
+            <a class="btn map-hero" href="#map"><span data-icon="map"></span>探索地图</a>
+            <a class="btn primary" href="#timeline"><span data-icon="timeline"></span>故事时间线</a>
             <button class="btn ghost" data-action="network" data-value="1"><span data-icon="network"></span>人物关系图</button>
           </div>
         </div>
@@ -64,7 +68,38 @@
       </div>
     </section>
     <noscript><p class="wrap">请启用 JavaScript 来浏览档案。也可以直接查看<a href="media/books/S01.webp">第一季长图（含剧透）</a>。</p></noscript>
-    <section class="wrap block first" id="timeline" aria-labelledby="time-heading">
+    <section class="wrap block first" id="map" aria-labelledby="map-heading">
+      <div class="section-line">
+        <h2 id="map-heading">霍金斯地图 <span>HAWKINS MAP</span></h2>
+        <div class="atlas-tools">
+          <label><span data-icon="calendar"></span><select id="map-year" aria-label="按故事年份筛选地图"></select><span data-icon="down"></span></label>
+          <label><span data-icon="pin"></span><select id="map-place" aria-label="选择剧情地点"></select><span data-icon="down"></span></label>
+        </div>
+      </div>
+      <div class="atlas">
+        <div class="map-window" id="map-window">
+          <div id="town" aria-label="霍金斯小镇剧情示意图">
+            <div id="terrain">
+              <img src="media/town.webp" width="1536" height="1024" alt="暮色里的霍金斯。湖泊和森林环绕着住宅区、学校、星庭商场与实验室。" draggable="false">
+              <div id="landmarks"></div>
+            </div>
+            <span class="map-key">剧情示意图</span>
+          </div>
+          <div class="magnify">
+            <button data-action="zoom-in" aria-label="放大地图" title="放大"><span data-icon="plus"></span></button>
+            <button data-action="zoom-out" aria-label="缩小地图" title="缩小"><span data-icon="minus"></span></button>
+            <button data-action="recenter" aria-label="重置地图" title="重置地图"><span data-icon="fit"></span></button>
+          </div>
+          <div id="elsewhere" hidden></div>
+          <div class="atlas-modes">
+            <button data-action="region" data-value="town" aria-pressed="true">小镇</button>
+            <button data-action="region" data-value="away" aria-pressed="false">镇外与异界</button>
+          </div>
+        </div>
+        <aside id="dossier" aria-label="地点档案" aria-live="polite"></aside>
+      </div>
+    </section>
+    <section class="wrap block" id="timeline" aria-labelledby="time-heading">
       <div class="section-line">
         <h2 id="time-heading">故事时间线 <span>TIMELINE</span></h2>
         <div class="timeline-tools">

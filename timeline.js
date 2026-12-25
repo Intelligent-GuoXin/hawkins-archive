@@ -1,7 +1,7 @@
 'use strict';
 window.createTimeline = function createTimeline({
   seasons, characters, episode, cast, safe, guard, icon, img, action, btn, row,
-  head, people, turn, caption, get, save, announce, open, atlas
+  head, people, turn, caption, get, save, announce, open, atlas, getCurrent
 }) {
   const $ = selector => document.querySelector(selector);
   const events = window.MOMENTS.map(m=>({...m,season:episode(m.key).s}));
@@ -41,16 +41,20 @@ window.createTimeline = function createTimeline({
     // Let vertical scrolling and pinch-zoom stay native on a comic panel.
     let origin;
     const pane=$('#pane');
+    pane.addEventListener('change',e=>{
+      if(!e.target.matches('.comic-window select')) return;
+      showFrame(getCurrent(),Number(e.target.value));
+    });
     pane.addEventListener('touchstart',e=>{
-      origin=e.touches.length===1 && e.target.closest('.event-strip:not(.teaser-strip)') ? e.touches[0] : null;
+      origin=e.touches.length===1 && e.target.closest('.comic-window .event-strip:not(.teaser-strip),.comic-window .illustrated:not(.covered)') ? e.touches[0] : null;
     },{passive:true});
     pane.addEventListener('touchend',e=>{
       if(!origin) return;
       const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;
       origin=null;
       if(Math.abs(dx)<45 || Math.abs(dx)<1.5*Math.abs(dy)) return;
-      const active=$('.frame-controls [aria-pressed=true]');
-      (dx<0 ? active?.nextElementSibling : active?.previousElementSibling)?.click();
+      const arrows=$('.frame-controls')?.querySelectorAll('[data-action=frame]');
+      arrows?.[dx<0?1:0]?.click();
     },{passive:true});
     pane.addEventListener('touchcancel',()=>{origin=null;},{passive:true});
     refresh();
@@ -162,7 +166,7 @@ window.createTimeline = function createTimeline({
   }
   function entry(key) {
     const m=byKey.get(key);
-    return '<button class="event-link" '+action('event',key)+'>'+icon('timeline')+'<span><small>时间线 · 第 '+m.scene+' 格</small><b>'+m.name+'</b></span>'+icon('right')+'</button>';
+    return '<button class="event-link" '+action('event',key)+'>'+icon('timeline')+'<span><small>时间线 · 第 '+Comics.number(m)+' 幕</small><b>'+m.name+'</b></span>'+icon('right')+'</button>';
   }
   function rows(items) {
     return items.map(m=>row('event',m.key,'episodes/'+m.key,seasons[m.season-1].year+' · '+m.key+' · '+m.tag,m.name)).join('');
@@ -177,20 +181,15 @@ window.createTimeline = function createTimeline({
     return items.length ? head('时间线 · '+items.length)+rows(items) : '';
   }
 
-  // The artwork is a CSS viewport onto the existing strip, not another set of 252 images.
-  // Each measured offset is the panel's Y coordinate divided by the full image width.
-  function illustration(m,frame,locked,preview=false) {
-    const path='media/books/'+m.key+'.webp'+(m.key==='S03E03'?'?v=map-1':'');
-    return '<div class="event-strip '+(locked?'teaser-strip':'')+'" style="--y:'+m.offsets[frame-1]+';--slice:'+(locked && frame%2===0?'.602':'.926')+'">'+
-      '<img class="'+(preview?'map-source':'comic-source')+'" width="1100" height="4810" src="'+path+'" alt="'+(locked?m.name:episode(m.key).script[frame-1][0])+'，第 '+frame+' 格"></div>';
-  }
   function comic(m,frame,locked) {
-    const text=episode(m.key).script[frame-1];
-    const tabs=Array.from({length:6},(_,i)=>'<button '+action('frame',i+1)+' aria-label="第 '+(i+1)+' 格" aria-pressed="'+(i+1===frame)+'" class="'+(i+1===m.scene?'keyframe':'')+'">'+pad(i+1)+'</button>').join('');
-    return illustration(m,frame,locked)+
-      (locked?'<p>'+m.teaser+'</p>':
-        '<div class="frame-controls" aria-label="本集漫画分镜">'+tabs+'</div>'+
-        '<h4>'+text[0]+'<small>'+(m.scene===frame?'时间线事件':'第 '+frame+' 格')+'</small></h4><p>'+text[1]+'</p>');
+    return Comics.frameView(m,frame,locked,action,icon);
+  }
+  function showFrame(current,n) {
+    if(current?.type!=='event'||safe()||!Comics.list(current.value)[n-1]) return;
+    current.frame=n;
+    const selected=current.place ? atlas.localMoment(current.place,current.value) : byKey.get(current.value);
+    $('.comic-window').innerHTML=comic(selected,n,false);
+    $('.frame-controls select').focus({preventScroll:true});
   }
   function view(state) {
     const original=byKey.get(state.value);
@@ -199,7 +198,7 @@ window.createTimeline = function createTimeline({
     const set=state.sequence ? state.sequence.map(key=>byKey.get(key)) : events;
     const s=seasons[original.season-1], e=episode(m.key);
     const locked=safe();
-    const frame=locked ? m.scene : state.frame||m.scene;
+    const frame=locked ? Comics.number(m) : state.frame||Comics.number(m);
     return [s.date+' · '+m.key,
       '<div class="event-title"><div>'+caption(s.name+' · 第 '+e.ep+' 集  /  '+m.tag)+'<h3>'+m.name+'</h3></div>'+
       '<div class="event-tools">'+bookmark(m.key)+'<button class="icon-btn" aria-label="复制事件链接" title="复制事件链接" '+action('copy-event')+'>'+icon('link')+'</button></div></div>'+
@@ -207,7 +206,7 @@ window.createTimeline = function createTimeline({
       '<div class="involved"><b>涉及人物</b>'+people(ids(m,locked))+'</div>'+
       '<div class="comic-window" aria-live="polite">'+comic(m,frame,locked)+'</div>'+
       '<div class="actions event-actions">'+(locked ? btn('reveal','','展开分镜 · 含剧透','lock') : '')+
-      btn('read',m.key,'整集长图','book',locked?'ghost':'primary')+btn('episode',m.key,'分集剧情','list','ghost')+'</div>',
+      btn('read',m.key,'全 '+Comics.list(m.key).length+' 幕','book',locked?'ghost':'primary')+btn('episode',m.key,'分集剧情','list','ghost')+'</div>',
       turn('event',set,set.indexOf(original),x=>x.key,'个事件')];
   }
   async function share() {
@@ -267,14 +266,7 @@ window.createTimeline = function createTimeline({
         break;
       }
       case 'reset-time': onlySaved=false; who.value=''; what.value=''; refresh(); break;
-      case 'frame': {
-        if(safe() || current.type!=='event') break;
-        current.frame=+value;
-        const selected=current.place ? atlas.localMoment(current.place,current.value) : byKey.get(current.value);
-        $('.comic-window').innerHTML=comic(selected,current.frame,false);
-        $('.frame-controls [aria-pressed="true"]').focus({preventScroll:true});
-        break;
-      }
+      case 'frame': showFrame(current,+value);break;
       case 'copy-event': share(); break;
       case 'continue-time': resume(); break;
       case 'random': {
@@ -294,5 +286,5 @@ window.createTimeline = function createTimeline({
       view.sequence = visible.some(m=>m.key===view.value) ? visible.map(m=>m.key) : undefined;
     }
   }
-  return {init,resetGuard,handle,view,related,entry,matches,illustration,locate};
+  return {init,resetGuard,handle,view,related,entry,matches,locate};
 };

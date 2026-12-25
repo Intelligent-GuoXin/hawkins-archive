@@ -2,7 +2,7 @@
 // An event may cut between two places. Optional text and cast overrides describe the local part only.
 window.HAWKINS_PLACES = [
   {id:'byers',name:'拜尔斯家',en:'Byers House',alias:'威尔家 乔伊斯家 棚屋',point:[186,916],major:true,stories:[
-    {key:'S01E01',title:'后院的棚屋',text:'威尔慌忙冲回家，门链却像是自己滑开了。他穿过后门，躲进院子里的棚屋。'},
+    {key:'S01E01',chapter:'背后的灯泡',title:'后院的棚屋',text:'威尔慌忙冲回家，门链却像是自己滑开了。他穿过后门，躲进院子里的棚屋。',cast:[1],more:[28]},
     {key:'S01E03'},{key:'S02E04'},{key:'S02E05'},{key:'S02E08'}
   ]},
   {id:'wheeler',name:'惠勒家',en:'Wheeler House',alias:'迈克家 霍莉家 地下室',point:[643,658],major:true,stories:[
@@ -24,19 +24,20 @@ window.HAWKINS_PLACES = [
   ]},
   {id:'lake',name:'情人湖',en:'Lovers’ Lake',alias:'湖底 船屋',point:[255,159],major:true,stories:[{key:'S04E06'}]},
   {id:'creel',name:'克里尔老宅',en:'Creel House',alias:'老宅 旧宅 鬼屋',point:[800,135],major:true,stories:[
-    {key:'S04E09',title:'老宅里的诱饵',text:'麦克斯留在老宅里，试图用一段痛苦的回忆引来维克那。另一边，朋友们等着动手的机会。',cast:[6,5,12,26],more:[]}
+    {key:'S04E09',chapter:'两张纸上的约会',title:'阁楼里的两张纸条',text:'麦克斯在老宅里等维克那出现。耳机里还放着歌，卢卡斯没法和她说话，只好在纸上写下周五的电影邀约。',cast:[6,5,12,26],more:[]}
   ]},
   {id:'radio',name:'WSQK 电台',en:'The Squawk',alias:'广播站 铁塔',point:[1363,145],major:true,stories:[
     {key:'S05E01'},{key:'S05E07',context:'电台里的作战计划'}
   ]},
   {id:'trailer',name:'拖车营地',en:'Forest Hills Trailer Park',alias:'埃迪家 房车营地',point:[175,325],major:true,stories:[
-    {key:'S04E02'},{key:'S04E09',context:'颠倒世界的拖车屋顶',cast:[11,4],more:[]}
+    {key:'S04E02'},
+    {key:'S04E07',chapter:'悬在半空的床单',title:'扔向天花板的绳索',text:'达斯汀把床单系在一起，使劲抛向天花板上的裂口。另一边的朋友需要抓住绳索才能回家。',cast:[4,5,6,12],more:[11,10,8,7]}
   ]},
   {id:'quarry',name:'采石场',en:'Sattler Quarry',alias:'采石场 悬崖',point:[1350,581],major:true,stories:[{key:'S01E06'}]},
   {id:'cemetery',name:'霍金斯墓园',en:'Hawkins Cemetery',alias:'公墓 墓地 比利墓地',point:[1038,270],stories:[{key:'S04E04'}]},
   {id:'cabin',name:'霍珀的木屋',en:'Hopper’s Cabin',alias:'林中木屋 小十一家',point:[573,567],stories:[
     {key:'S03E03',text:'麦克斯来霍珀的木屋过夜。两个女孩玩起隔空偷看的游戏，轮到比利时，小十一听见一个女孩在呼救。'},
-    {key:'S03E06',context:'木屋里的记忆追踪'}
+    {key:'S03E06',chapter:'木屋里的争论',title:'谁来决定何时停下',text:'小十一试图从比利的记忆里找出怪物的藏身处。迈克看着她流鼻血，和麦克斯争执起来。',cast:[3,2,6],more:[20]}
   ]},
   {id:'steel',name:'废钢厂',en:'Brimborn Steel Works',alias:'废弃钢厂 工厂',point:[711,900],major:true,stories:[
     {key:'S03E01',title:'赴约路上的碎玻璃',text:'比利正开车去赴约，车窗突然碎裂。路边那座废弃的钢厂里，传来了奇怪的声音。',cast:[20],more:[27]},
@@ -51,7 +52,7 @@ window.HAWKINS_PLACES = [
   {id:'pool',name:'社区泳池',en:'Community Pool',alias:'游泳池 桑拿房',point:[810,679],stories:[{key:'S03E04'}]},
   {id:'turnbow',name:'特恩鲍家',en:'Turnbow House',alias:'德里克家 馅饼',point:[294,751],stories:[{key:'S05E03'}]},
   {id:'junkyard',name:'废车场',en:'Junkyard',alias:'废车厂 铁轨',point:[994,641],stories:[{key:'S02E06'}]},
-  {id:'hill',name:'风云顶',en:'Weathertop',alias:'山顶天线 无线电',point:[619,105],stories:[{key:'S03E01'}]},
+  {id:'hill',name:'风云顶',en:'Weathertop',alias:'山顶天线 无线电',point:[619,105],stories:[{key:'S03E01',scene:4,title:'给苏茜的远距离呼叫',text:'达斯汀拉着伙伴们把笨重的天线搬上山顶。他想让大家听听女友苏茜的声音，等到天黑却只等来一串陌生的俄语。',cast:[4,1,5,6,2,3],more:[30]}]},
   {id:'arcade',name:'街机厅',en:'Palace Arcade',alias:'游戏厅',point:[649,456],stories:[
     {key:'S02E01',scene:2,title:'神秘的高分榜',text:'霍金斯的街机厅里，一个陌生的名字刷新了排行榜。威尔却在机器旁看见了另一个世界。',cast:[1,2,4,5],more:[6]}
   ]},

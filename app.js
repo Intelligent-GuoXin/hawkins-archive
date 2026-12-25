@@ -11,6 +11,7 @@ const uniqueCast = characters.filter((c,i) => characters.findIndex(x => x.key ==
 const volumes = [episodes, uniqueCast, seasons, [{key:'cast',name:'全剧人物图鉴'}]];
 const collection = key => volumes.find(items => items.some(x => x.key === key));
 const icons = {
+  download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
   map:'M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17',
   pin:'M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
@@ -88,7 +89,7 @@ function start() {
   drawCast(0);
   track.innerHTML = world.map(w => '<button class="topic" '+action('topic',w.id)+'>'+img('world/'+w.id)+'<b><small>'+w.en+'</small>'+w.name+'</b></button>').join('');
   $('#shelf').innerHTML = [
-    ['episodes/S01E01','42 EPISODES','逐集漫画','comics'],
+    ['episodes/S01E01','42 集 · 785 幕','逐集漫画','comics'],
     ['episodes/S02E07','31 STORIES','人物故事','portraits'],
     ['world/starcourt','5 SEASONS','分季长图','posters']
   ].map(([photo,kicker,title,type]) => '<button class="shelf-card" '+action(type)+'>'+img(photo)+'<b><small>'+kicker+'</small>'+title+'</b>'+icon('arrow')+'</button>').join('');
@@ -128,7 +129,8 @@ function row(type,id,path,hint,title,detail='') {
   return '<button class="entry" '+action(type,id)+'>'+img(path)+'<span>'+caption(hint)+'<b>'+title+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</span>'+icon('right')+'</button>';
 }
 function episodeList(items, direct=false) {
-  return '<div class="entries">'+items.map(e => row(direct?'read':'episode',e.key,'episodes/'+e.key,e.key,titleOf(e),e.intro)).join('')+'</div>';
+  return '<div class="entries">'+items.map(e => row(direct?'read':'episode',e.key,'episodes/'+e.key,
+    e.key+(direct?' · '+Comics.list(e.key).length+' 幕':''),titleOf(e),e.intro)).join('')+'</div>';
 }
 function people(ids) {
   return '<div class="names">'+ids.map(id => '<button '+action('character',id)+'>'+img('cast/'+id)+cast(id).name+'</button>').join('')+'</div>';
@@ -163,12 +165,13 @@ function listing(type, index) {
 }
 function episodeView(key) {
   const e = episode(key);
-  const text = e.script.map(([name,body],i) => '<article>'+caption('0'+(i+1))+'<div><h4>'+name+'</h4><p>'+body+'</p></div></article>').join('');
+  const panels=Comics.list(e.key);
+  const text = panels.map(({title:name,body},i) => '<article>'+caption(String(i+1).padStart(2,'0'))+'<div><h4>'+name+'</h4><p>'+body+'</p></div></article>').join('');
   return [e.key+' · '+titleOf(e),
     '<div class="still">'+img('episodes/'+key,false)+'</div>'+caption(seasons[e.s-1].name+' · 第 '+e.ep+' 集')+
     '<h3>'+titleOf(e)+'</h3>'+(safe()?'':'<p class="english">'+e.title+'</p>')+'<p>'+e.intro+'</p>'+
-    '<div class="actions">'+btn('read',key,'阅读六格漫画')+btn('season',e.s,'本季目录','list','ghost')+'</div>'+
-    head('出场人物')+people(safe() && e.key==="S05E04" ? e.cast.filter(n=>n!==23) : e.cast)+timeline.entry(key)+(safe()?revealButton('展开六幕剧情'):head('六幕剧情')+'<div class="story">'+text+'</div>'),
+    '<div class="actions">'+btn('read',key,'阅读 '+panels.length+' 幕漫画')+btn('season',e.s,'本季目录','list','ghost')+'</div>'+
+    head('出场人物')+people(safe() && e.key==="S05E04" ? e.cast.filter(n=>n!==23) : e.cast)+timeline.entry(key)+(safe()?revealButton('展开完整剧情'):head('完整剧情 · '+panels.length+' 幕')+'<div class="story">'+text+'</div>'),
     turn('episode',episodes,e.ord-1,x=>x.key,'集')];
 }
 function characterView(id) {
@@ -202,9 +205,10 @@ function readView(key) {
   const set = collection(key);
   const i = set.findIndex(x=>x.key===key), item = set[i];
   const title = labelOf(item);
-  if (safe()) return [title,'<div class="gate">'+icon('lock')+'<h3>这张长图含有剧透</h3><p>继续将显示'+(item.ep?'本集的完整剧情':item.group?'人物经历与结局':item.title?'本季关键情节和结局':'全剧人物关系与结局')+'，其他档案仍会隐藏剧透。</p><div class="actions centered">'+btn('reveal','','只看这一篇')+btn('back','','返回','left','ghost')+'</div></div>'];
+  if (safe()) return [title,'<div class="gate">'+icon('lock')+'<h3>'+(item.ep?'本集共 '+Comics.list(key).length+' 幕':'这张长图')+'，含剧透</h3><p>继续将显示'+(item.ep?'本集的完整剧情':item.group?'人物经历与结局':item.title?'本季关键情节和结局':'全剧人物关系与结局')+'，其他档案仍会隐藏剧透。</p><div class="actions centered">'+btn('reveal','','只看这一篇')+btn('back','','返回','left','ghost')+'</div></div>'];
   save('last',key);
   resume();
+  if (item.ep) return [title,Comics.scrollBook(item,icon),turn('read',set,i,x=>x.key,'集')];
   const path='media/books/'+key+'.webp'+(key==='S03E03'?'?v=map-1':'');
   return [title,
     '<div class="sheet"><img id="long-page" alt="'+title+'长图" src="'+path+'"></div>'+
@@ -232,9 +236,9 @@ function about() {
   const articles = seasons.map(s=>'<a rel="noopener" target="_blank" href="'+tudum+(s.id===5?'stranger-things-5-episode-8-ending-explained':'stranger-things-season-'+s.id+'-recap')+'">'+s.name+(s.id===5?'结局解读':'回顾')+icon('out')+'</a>').join('');
   return ['关于本站','<div class="about">'+caption('Hawkins Archive')+'<h3>霍金斯档案馆</h3><p>这是一份为《怪奇物语》观众制作的非官方中文导览，与 Netflix 及主创团队无隶属关系。故事依据剧集整理，章节小标题为本站自拟。插画由 AI 辅助创作，漫画对白是为阅读改写的情境对白。</p>'+
     head('第一次来到霍金斯？')+'<p>建议从第一季开始，按集浏览。防剧透开启时会收起关键反转和结局，但后续剧集的开场介绍可能包含前情。防剧透偏好和最近阅读的长图仅保存在此浏览器。</p>'+
-    head('霍金斯地图')+'<p>这是一张剧情示意图，地点的相对位置为阅读方便而设计。点选标记可以按集回看事件，放大后可拖动地图。镇外、异界与记忆中的场景均有单独说明。</p>'+
-    head('故事时间线')+'<p>选择年份或按人物、主题筛选。每个事件对应一格漫画，展开后可以阅读同集的其余五格。收藏和浏览进度仅保存在当前浏览器，分享链接不会改变对方的防剧透设置。</p>'+
-    head('快捷键')+'<p>按 / 搜索，Esc 关闭窗口，方向键 ← 和 → 翻篇。环境音由浏览器实时合成，默认静音。</p>'+
+    head('霍金斯地图')+'<p>这是一张剧情示意图，地点的相对位置为阅读方便而设计。点选标记可以按集回看事件，放大后可拖动地图。点击双世界开关可以查看同一地点的异界故事。未在剧中展现对应场景的地点，标注了关联线索。底图呈现五季地标合集，不代表某年实景。</p>'+
+    head('故事时间线')+'<p>选择年份或按人物、主题筛选。每个事件都会定位到原剧剧情对应的分镜。全剧共 785 幕，每集 16 至 20 幕，可逐幕翻看或连续阅读。收藏和浏览进度仅保存在当前浏览器，分享链接不会改变对方的防剧透设置。</p>'+
+    head('快捷键')+'<p>按 / 搜索，Esc 关闭窗口，方向键 ← 和 → 翻篇。氛围音由 Sound 生成，默认静音。</p>'+
     head('Netflix Tudum 官方资料')+'<div class="sources">'+articles+'</div></div>'];
 }
 function contents({type,value}) {
@@ -259,6 +263,7 @@ function render(scroll=0) {
   $('#back').hidden = !historyStack.length;
   panel.classList.toggle('reading',current.type==='read' && !safe());
   pane.innerHTML = body;
+  Comics.bind(pane);
   if (current.relatedOpen && pane.querySelector('.related')) pane.querySelector('.related').open=true;
   bar.innerHTML = controls;
   if (!panel.open) panel.showModal();
@@ -335,6 +340,7 @@ function clearPanel() {
   historyStack = [];
   current = null;
   $('#notice').textContent = '';
+  pane.onscroll=null;
   pane.replaceChildren();
   bar.replaceChildren();
 }
@@ -361,51 +367,28 @@ function toggleGuard() {
   }
   announce(protectedMode?'防剧透已开启，关键剧情已隐藏':'防剧透已关闭，将显示完整剧情');
 }
-// Synthesise a quiet pad and a short arpeggio locally, only after a user gesture.
-let audio;
+async function exportComic(button,key) {
+  const label=button.innerHTML;
+  button.disabled=true;button.textContent='正在排版…';
+  try { await window.saveEpisode(key); }
+  catch { announce('未能保存，请检查图片加载后重试'); }
+  finally { button.innerHTML=label;button.disabled=false; }
+}
+let ambience;
 async function toggleAudio() {
+  const button=$('.radio');
+  if(!ambience) {
+    ambience=new Audio('media/night.mp3');
+    ambience.loop=true; ambience.volume=.6;
+  }
   try {
-    if (!audio) {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const low = ctx.createBiquadFilter(), volume = ctx.createGain();
-      low.type='lowpass'; low.frequency.value=780;
-      low.connect(volume).connect(ctx.destination);
-      volume.gain.value=0;
-      [55,82.41,110.12,130.81,164.81,246.94].forEach((freq,i) => {
-        const osc=ctx.createOscillator(), gain=ctx.createGain();
-        osc.type=i%2?'triangle':'sine'; osc.frequency.value=freq;
-        gain.gain.value=i<3 ? .12 : .052;
-        osc.connect(gain).connect(low); osc.start();
-      });
-      let step=0;
-      function note() {
-        if(ctx.state!=='running') return;
-        const osc=ctx.createOscillator(), gain=ctx.createGain(), now=ctx.currentTime;
-        osc.frequency.value=[220,329.63,392,493.88,440,329.63,261.63,293.66][step++%8];
-        gain.gain.setValueAtTime(0,now);
-        gain.gain.linearRampToValueAtTime(.063,now+.035);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+1.55);
-        osc.connect(gain).connect(low); osc.start(); osc.stop(now+1.6);
-      }
-      audio = {ctx,volume,note,playing:false};
-    }
-    const {ctx,volume,note,playing} = audio;
-    clearTimeout(audio.stop);
-    clearInterval(audio.loop);
-    if (!playing) {
-      await ctx.resume();
-      audio.loop=setInterval(note,460);
-    } else {
-      audio.stop=setTimeout(()=>ctx.suspend(),650);
-    }
-    audio.playing=!playing;
-    volume.gain.setTargetAtTime(playing?0:.38,ctx.currentTime,playing ? .085 : .42);
-    const button=$('.radio');
-    button.setAttribute('aria-pressed', String(!playing));
-    button.title=playing?'播放环境音':'关闭环境音';
+    if(ambience.paused) await ambience.play(); else ambience.pause();
+    const active=!ambience.paused;
+    button.setAttribute('aria-pressed',String(active));
+    button.title=active?'关闭环境音':'播放环境音';
     button.setAttribute('aria-label',button.title);
-    $('#audio-state').innerHTML=icon(playing?'mute':'sound');
-  } catch { announce('当前浏览器无法播放环境音'); }
+    $('#audio-state').innerHTML=icon(active?'sound':'mute');
+  } catch { announce('环境音暂时无法播放，请检查网络'); }
 }
 document.addEventListener('click',event=>{
   const control=event.target.closest('[data-action]');
@@ -415,6 +398,7 @@ document.addEventListener('click',event=>{
   if (atlas.handle(type,value)) return;
   if (timeline.handle(type,value,control,current)) return;
   switch(type) {
+    case 'export-book': return exportComic(control,current.value);
     case 'menu': return menu(!$('#mast').classList.contains('open'));
     case 'spoilers': return toggleGuard();
     case 'audio': return toggleAudio();
@@ -456,12 +440,13 @@ document.addEventListener('keydown',e=>{
 const atlas = window.createAtlas({
   seasons, episode, action, icon, people, open, img, head, guard:()=>protectedMode, announce,
   dismiss:()=>{ if (panel.open) clearPanel(); },
-  illustrate:m=>timeline.illustration(m,m.scene,true,true),
+  illustrate:m=>Comics.picture(m.key,Comics.number(m),true,true),
   locate:(key,id)=>timeline.locate(key,id)
 });
 const timeline = window.createTimeline({
   seasons, characters, episode, cast, safe, guard:()=>protectedMode, icon, img,
-  action, btn, row, head, people, turn, caption, get, save, announce, open, atlas
+  action, btn, row, head, people, turn, caption, get, save, announce, open, atlas,
+  getCurrent:()=>current
 });
 start();
 restoreRoute();

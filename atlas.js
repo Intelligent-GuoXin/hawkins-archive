@@ -4,14 +4,18 @@ window.createAtlas = function createAtlas({
   dismiss, illustrate, locate
 }) {
   const $ = selector => document.querySelector(selector);
-  const places=window.HAWKINS_PLACES, byId=new Map(places.map(p=>[p.id,p]));
+  const places=window.HAWKINS_PLACES, shadows=window.SHADOWS, all=[...places,...shadows];
+  const byId=new Map(all.map(p=>[p.id,p])), recent=new Map();
+  const map=$('#map'), rift=$('#rift'), otherTown=$('#other-town');
   const moments=new Map(window.MOMENTS.map(m=>[m.key,m]));
   const year=$('#map-year'), picker=$('#map-place'), town=$('#town');
   const terrain=$('#terrain'), labels=$('#landmarks'), away=$('#elsewhere');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const has=(id,key)=>byId.has(id) && (!key || byId.get(id).stories.some(s=>s.key===key));
+  // The trailer roof was available under the original map URL before the split.
+  const resolve=(id,key)=>id==='trailer' && key==='S04E09' ? 'echo-trailer' : id;
+  const has=(id,key)=>byId.has(id) && (!key || byId.get(resolve(id,key)).stories.some(s=>s.key===key));
   const stories=p=>p.stories.filter(s=>!year.value || episode(s.key).s===Number(year.value));
-  const available=()=>places.filter(p=>stories(p).length);
+  const available=()=>(place.base ? shadows : places).filter(p=>stories(p).length);
   const option=(value,label)=>'<option value="'+value+'">'+label+'</option>';
   const clamp=(value,min,max)=>Math.max(min,Math.min(value,max));
   const route=(id,key)=>'#map/'+id+'/'+key;
@@ -20,19 +24,25 @@ window.createAtlas = function createAtlas({
 
   function localMoment(id,code) {
     const m=moments.get(code);
-    const detail=byId.get(id).stories.find(s=>s.key===code);
-    return {...m,...detail,name:detail.title||m.name,teaser:detail.text||m.teaser};
+    const location=byId.get(resolve(id,code));
+    const detail=location.stories.find(s=>s.key===code);
+    const tag=location.base ? (detail.context.startsWith('关联')?'异界关联':'颠倒世界') : m.tag;
+    return {...m,...detail,tag,name:detail.title||m.name,teaser:detail.text||m.teaser};
   }
   function links(code,compact,selected) {
-    const options=places.filter(p=>has(p.id,code));
+    const options=all.filter(p=>p.stories.some(s=>s.key===code));
+    selected=resolve(selected,code);
     // For a cross-cut episode, the thumbnail goes to the main event's location.
     const story=p=>p.stories.find(s=>s.key===code);
-    const preferred=options.find(p=>p.id===selected) || options.find(p=>!story(p).title && !story(p).context)
+    const preferred=options.find(p=>p.id===selected) || options.find(p=>story(p).title===moments.get(code).name)
+      || options.find(p=>!story(p).title && !story(p).context)
+      || options.find(p=>Comics.number(localMoment(p.id,code))===Comics.number(moments.get(code)))
       || options.find(p=>!story(p).title) || options[0];
-    if (compact) return '<button class="spot-link" '+action('map-go',preferred.id+'/'+code)+' aria-label="在地图查看'+preferred.name+'">'+icon('pin')+preferred.name+'</button>';
+    const label=p=>(p.base?'颠倒 · ':'')+p.name;
+    if (compact) return '<button class="spot-link" '+action('map-go',preferred.id+'/'+code)+' aria-label="在地图查看'+label(preferred)+'">'+icon('pin')+label(preferred)+'</button>';
     return '<div class="event-places">'+options.map(p=>{
       const context=p.stories.find(s=>s.key===code).context;
-      return '<button class="spot-link" '+action('map-go',p.id+'/'+code)+(p.id===selected?' aria-current="location"':'')+'>'+icon('pin')+p.name+(context?' · '+context:'')+icon('right')+'</button>';
+      return '<button class="spot-link" '+action('map-go',p.id+'/'+code)+(p.id===selected?' aria-current="location"':'')+'>'+icon('pin')+label(p)+(context&&!context.includes('颠倒世界')?' · '+context:'')+icon('right')+'</button>';
     }).join('')+'</div>';
   }
   function matches(match) {
@@ -99,9 +109,17 @@ window.createAtlas = function createAtlas({
       ' aria-label="'+p.name+'" style="left:'+cx/1536*100+'%;top:'+cy/1024*100+'%"><i></i><span>'+p.name+'</span></button>';
   }
   function refreshMap() {
-    const list=available(), locals=list.filter(p=>p.point), others=list.filter(p=>!p.point);
+    const echo=!!place.base;
+    const locals=available().filter(p=>p.point), others=places.filter(p=>!p.point&&stories(p).length);
+    map.classList.toggle('other-side',echo);
+    rift.hidden=!place.point;
+    rift.setAttribute('aria-checked',String(echo));
+    rift.setAttribute('aria-label',echo?'切换到现实世界':'切换到颠倒世界');
+    const world=echo?'颠倒世界':'现实世界';
+    town.setAttribute('aria-label','霍金斯小镇 · '+world+'剧情示意图');
+    $('.map-key').textContent=world+' · 剧情示意图';
     const group=(title,items)=>items.length?'<optgroup label="'+title+'">'+items.map(p=>option(p.id,p.name)).join('')+'</optgroup>':'';
-    picker.innerHTML=group('霍金斯小镇',locals)+group('镇外与异界',others);
+    picker.innerHTML=group(world,locals)+group('镇外与异界',others);
     picker.value=place.id;
     town.hidden=!place.point;
     away.hidden=!!place.point;
@@ -111,7 +129,7 @@ window.createAtlas = function createAtlas({
       b.disabled=!(local?locals:others).length;
     }
     for(const b of labels.children) {
-      const id=b.dataset.value;
+      const id=(echo?'echo-':'')+b.dataset.value;
       b.hidden=!locals.includes(byId.get(id));
       b.setAttribute('aria-pressed',String(id===place.id));
     }
@@ -133,7 +151,7 @@ window.createAtlas = function createAtlas({
       '<div class="atlas-title"><div><small>'+place.en+'</small><h3>'+place.name+'</h3></div>'+
       '<button class="icon-btn" '+action('map-share')+' aria-label="复制地点链接" title="复制地点链接">'+icon('link')+'</button></div>'+
       tabs+'<button class="map-preview" '+action('map-comic')+' aria-label="打开漫画《'+m.name+'》">'+illustrate(m)+
-      '<span>'+icon('book')+'第 '+m.scene+' 格</span></button>'+
+      '<span>'+icon('book')+'第 '+Comics.number(m)+' 幕</span></button>'+
       '<div class="place-text"><small>'+info.year+' · '+key+(context?' · '+context:'')+'</small>'+
       '<h4>'+m.name+'</h4><p>'+m.teaser+'</p></div>'+people(ids)+
       '<div class="place-actions"><button class="btn primary" '+action('map-comic')+'>'+icon('book')+'剧情漫画</button>'+
@@ -144,14 +162,39 @@ window.createAtlas = function createAtlas({
     }
   }
   function choose(id,code,refocus=true) {
+    id=resolve(id,code);
     const next=byId.get(id);
     if(!next) return;
     if(!stories(next).length || (code && !stories(next).some(s=>s.key===code))) year.value='';
     place=next;
     key=code && has(id,code) ? code : stories(place)[0].key;
+    recent.set(id,key);
     if(refocus) center(place);
     refreshMap();
     update();
+  }
+  function cross() {
+    if(!place.point) return;
+    const target=byId.get(place.base || 'echo-'+place.id);
+    const [cx,cy]=place.point;
+    const origin='at '+cx/1536*100+'% '+cy/1024*100+'%';
+    const selectedYear=year.value;
+    const candidates=stories(target);
+    // Keep the same pin, even if we have to leave the current year to find its counterpart.
+    const remembered=recent.get(target.id);
+    const next=candidates.length && !candidates.some(s=>s.key===remembered) ?
+      candidates.find(s=>s.key===key)?.key : remembered;
+    choose(target.id,next,false);
+    remember();
+    if(selectedYear && !year.value) announce('另一边的故事发生在不同年份，已显示全部年份');
+    if(reduce.matches || !otherTown.animate) return;
+    const frames=[{clipPath:'circle(0% '+origin+')'},{clipPath:'circle(150% '+origin+')'}];
+    otherTown.getAnimations().forEach(a=>a.cancel());
+    otherTown.animate(place.base?frames:frames.reverse(),{duration:890,easing:place.base?'cubic-bezier(.26,.02,.24,1)':'cubic-bezier(.7,0,.9,.65)'});
+    const light=$('#veil');
+    light.style.setProperty('--flare','radial-gradient(circle '+origin+',#ebfcffad 0%,#f3373c66 22%,transparent 72%)');
+    light.getAnimations().forEach(a=>a.cancel());
+    light.animate([{opacity:0},{opacity:.86,offset:.23},{opacity:0}],{duration:800,pseudoElement:'::before'});
   }
   function remember() {
     const method=fragments()[0]==='map'?'replaceState':'pushState';
@@ -185,7 +228,9 @@ window.createAtlas = function createAtlas({
   }
   function handle(type,value) {
     switch(type) {
+      case 'cross': cross();break;
       case 'map-point': {
+        if(place.base) value='echo-'+value;
         if(value!==place.id) choose(value,undefined,false);
         remember();
         break;
@@ -208,7 +253,7 @@ window.createAtlas = function createAtlas({
         break;
       case 'region': {
         if((value==='town')===!!place.point) break;
-        const target=available().find(p=>!!p.point===(value==='town'));
+        const target=places.find(p=>!!p.point===(value==='town')&&stories(p).length);
         if(target) {choose(target.id);remember();}
         break;
       }
@@ -222,6 +267,8 @@ window.createAtlas = function createAtlas({
   function init() {
     year.innerHTML=option('','全部年份')+seasons.map(s=>option(s.id,s.year+' · '+s.name)).join('');
     labels.innerHTML=places.filter(p=>p.point).map(marker).join('');
+    $('#veil').innerHTML=Array.from({length:38},(_,i)=>
+      '<i style="left:'+((i*37)%100)+'%;top:'+((i*i*23+11*i)%100)+'%;--drift:'+(5+i%9)+'s;--delay:-'+(i%11)+'s"></i>').join('');
     year.onchange=()=>{
       const active=available();
       const target=active.includes(place)?place:active.find(p=>!!p.point===!!place.point)||active[0];

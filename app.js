@@ -440,7 +440,7 @@ document.addEventListener('keydown',e=>{
 const atlas = window.createAtlas({
   seasons, episode, action, icon, people, open, img, head, guard:()=>protectedMode, announce,
   dismiss:()=>{ if (panel.open) clearPanel(); },
-  illustrate:m=>Comics.picture(m.key,Comics.number(m),true,true),
+  illustrate:m=>Comics.picture(m.key,Comics.number(m),true),
   locate:(key,id)=>timeline.locate(key,id)
 });
 const timeline = window.createTimeline({

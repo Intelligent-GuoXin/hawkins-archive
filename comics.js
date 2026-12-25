@@ -1,7 +1,52 @@
 'use strict';
 // Keep the original panel number as a stable reference for the timeline and old links.
 window.Comics = (() => {
-  const books = new Map(), originals=new Map(window.MOMENTS.map(m=>[m.key,m]));
+  const books = new Map();
+  // One position per panel. A voice outside the shot gets an untailored caption.
+  const bubbleSide={
+    S01E01:'--cc---c-cc--c--ccc',
+    S01E02:'-r-r--lr-l--r-c--lr',
+    S01E03:'--rll---r--rl-c--r-',
+    S01E04:'--rlrl------cr--rl',
+    S01E05:'l--l-r---rl-c-l--rl',
+    S01E06:'--l-l-r----lr----rl',
+    S01E07:'l--l-l----l-lll-c-c',
+    S01E08:'r---rl-r-l--cc--l-r',
+    S02E01:'-rc----c--rr----lcr',
+    S02E02:'---ll---l-rlr-r---c',
+    S02E03:'--ll-l---l-rr----r',
+    S02E04:'---ll----rl-r--l-l',
+    S02E05:'--lc-rrr---l--l---c',
+    S02E06:'-l-ll---l--lcl-l--l',
+    S02E07:'---rrr--r----ll-lrl',
+    S02E08:'---l--lr----ll-r-lr',
+    S02E09:'--l-cll--r-ll----ll',
+    S03E01:'-r-rl-l--rl-c--r',
+    S03E02:'-l-rrl--lr-r--rc',
+    S03E03:'r-l--ll-l--ll----c',
+    S03E04:'-l-ll---l-rl---rr',
+    S03E05:'l---rl---rl-l---lr',
+    S03E06:'---ll-c--l-l-l---l',
+    S03E07:'--lc-r----rl---cl',
+    S03E08:'--l-c-r---r-lc---lr',
+    S04E01:'l--r-r-r--lrl----r',
+    S04E02:'---rl--ll-r---r-l',
+    S04E03:'---ll--r--rl-r--l',
+    S04E04:'--l--lll---l-l--ll-',
+    S04E05:'l--ll---l-lr--l--r',
+    S04E06:'----r-l-l--l-l--l-r',
+    S04E07:'---llr----l-rl---ll-',
+    S04E08:'l----l---l--ll---lr',
+    S04E09:'-r---ll----rc-l---c',
+    S05E01:'--lrl--r-l--rr-----l',
+    S05E02:'--rl---lrl-l--l---rl',
+    S05E03:'---rl-l-r--rl--r---r',
+    S05E04:'r---ll-l---r-l-l---l',
+    S05E05:'-l---l-l-r---rl---ll',
+    S05E06:'--ll-l--r---rl-l--rl',
+    S05E07:'----lr-----r-rl--l-r',
+    S05E08:'l-l---rr---lr---r-r-',
+  };
   const actor = id => window.ARCHIVE.characters.find(c=>c.id===id);
   const pad = n => String(n).padStart(2,'0');
   for (const ep of window.ARCHIVE.episodes) {
@@ -11,10 +56,11 @@ window.Comics = (() => {
         const [title,body,id,speech]=ep.script[i-1];
         panels.push({title,body,id,speech,original:i});
       }
-      for (const [after,title,body,id,speech,art] of added) {
-        if(after===i) panels.push({title,body,id,speech,art});
+      for (const [after,title,body,id,speech] of added) {
+        if(after===i) panels.push({title,body,id,speech});
       }
     }
+    panels.forEach((panel,i)=>{panel.side=bubbleSide[ep.key][i]});
     books.set(ep.key, panels);
   }
   const list=key=>books.get(key);
@@ -23,25 +69,15 @@ window.Comics = (() => {
     if(index<0) throw Error('Missing comic scene '+m.key+' '+(m.chapter||m.scene));
     return index+1;
   }
-  function picture(key,n,locked=false,preview=false,lazy=false) {
-    const frame=list(key)[n-1];
-    const {art,original:i,title,speech,id}=frame;
-    const loading=lazy?'loading="lazy" ':'';
+  // All entry points use the same permanent plate for a given episode and scene.
+  const imagePath=(key,n)=>'media/ink/'+key+'/'+pad(n)+'.webp';
+  function picture(key,n,locked=false,lazy=false) {
+    const {title,speech,id,side}=list(key)[n-1];
+    const dialogue=speech&&!locked ? '<div class="line-of-dialogue side-'+side+'"><strong>'+actor(id).name+'</strong>'+speech+'</div>' : '';
     const badge=locked?'':'<span class="plate-no">'+pad(n)+'</span>';
-    if(i) {
-      const top=originals.get(key).offsets[i-1];
-      const src='media/books/'+key+'.webp'+(key==='S03E03'?'?v=map-1':'');
-      return '<div class="event-strip '+(locked?'teaser-strip':'')+'" style="--y:'+top+';--slice:'+(locked && i%2===0?'.602':'.926')+'">'+
-        '<img class="'+(preview?'map-source':'comic-source')+'" width="1100" height="4810" src="'+src+'" alt="'+(locked?'漫画预览':title)+'">'+
-        (locked?'':'<span class="cover-number '+(i%2===0?'mint':'')+'">'+pad(n)+'</span>')+'</div>';
-    }
-    const person=actor(id);
-    const wide=art[0]==='H'||art[0]==='L';
-    const portrait='<img class="ink-person" '+loading+'src="media/cast/'+id+'.webp" alt="'+person.name+'">';
-    const dialogue=speech&&!locked ? '<div class="balloon"><strong>'+person.name+'</strong>'+speech+'</div>' : '';
-    return '<div class="illustrated '+(wide?'scenery':'insert')+(locked?' covered':'')+(n%2?' reverse':'')+'">'+
-      '<img class="ink-art" '+loading+'src="media/frames/'+art+'.webp" alt="'+(locked?'漫画预览':title)+'">'+
-      (wide?'':portrait)+badge+(dialogue?'<div class="exchange">'+(wide?portrait:'')+dialogue+'</div>':'')+'</div>';
+    return '<div class="illustrated scene-art'+(locked?' covered':'')+(n%2?' reverse':'')+'">'+
+      '<img class="ink-art" width="896" height="424" '+(lazy?'loading="lazy" ':'')+
+      'src="'+imagePath(key,n)+'" alt="'+(locked?'漫画预览':title)+'">'+badge+'</div>'+dialogue;
   }
   function selector(key,n,focus=0) {
     const panels=list(key);
@@ -64,7 +100,7 @@ window.Comics = (() => {
       '<div class="book-toolbar"><b>'+ep.key+' · 全 '+panels.length+' 幕</b>'+selector(ep.key,1)+
       '<button class="export-book" data-action="export-book">'+icon('download')+'保存长图</button></div>'+
       '<div class="book-title"><small>HAWKINS &nbsp; / &nbsp; '+ep.key+'</small><h3>'+ep.headline+'</h3><p>'+ep.title+'</p></div>'+
-      panels.map((p,i)=>'<article class="leaf" data-n="'+(i+1)+'">'+picture(ep.key,i+1,false,false,i>2)+
+      panels.map((p,i)=>'<article class="leaf" data-n="'+(i+1)+'">'+picture(ep.key,i+1,false,i>2)+
         '<div class="lettering"><h4><span>'+pad(i+1)+'</span>'+p.title+'</h4><p>'+p.body+'</p></div></article>').join('')+
       '<p class="book-end">'+ep.key+'　·　'+(ep.ord===42?'全剧终':'本集完')+'</p></div>';
   }
@@ -91,5 +127,5 @@ window.Comics = (() => {
       update(pane.scrollTop+pane.clientHeight>=pane.scrollHeight-3 || next<0 ? chapters.length : Math.max(next,1));
     };
   }
-  return {list,number,picture,selector,frameView,scrollBook,bind};
+  return {list,number,picture,imagePath,selector,frameView,scrollBook,bind};
 })();

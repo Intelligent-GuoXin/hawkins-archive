@@ -15,7 +15,7 @@
 - 打开[红雾中的随身听](https://intelligent-guoxin.github.io/hawkins-archive/#event/S04E04)试试。点击头像查看人物档案，展开「相关事件」可沿个人经历继续阅读。解锁分镜后，选择幕次或在手机上左右滑动可以翻看整集。「回到事件」会返回最初定位的一幕。复制链接不会分享个人的解锁状态。
 - 初次观看可从[第一季](https://intelligent-guoxin.github.io/hawkins-archive/#season/1)开始。防剧透默认开启，单篇解锁只影响当前阅读内容。后续剧集的开场介绍会涉及前情。
 - [人物关系图](https://intelligent-guoxin.github.io/hawkins-archive/#network/1)支持切换中心人物。32 份档案按身份分列，人物长图合并为 31 篇。
-- [逐集漫画](https://intelligent-guoxin.github.io/hawkins-archive/#comics)覆盖五季 42 集，共 785 幕，每集 16 至 20 幕。长卷保留原有的 252 幕，新增的 533 幕用场景、人物和道具插画重新组合，补充对话与转场。读者可以跳到指定幕次，也可以点「保存长图」在浏览器中生成整集 JPG。书架另收录五张分季长图和人物故事。
+- [逐集漫画](https://intelligent-guoxin.github.io/hawkins-archive/#comics)覆盖五季 42 集，共 785 幕，每集 16 至 20 幕。每幕拥有独立插图，地图预览、分镜、长卷和整集 JPG 使用同一版画面。第一集采用整景绘制，其余各集采用按幕绘制的场景与统一角色设定分层合成，部分镜头聚焦环境和道具。书架另收录五张分季长图和人物故事。
 - 按 `/` 搜索，`Esc` 关闭窗口，左右方向键翻页。打开档案后可以复制地址栏链接分享，防剧透偏好、事件收藏和阅读记录仅保存在本机浏览器。
 
 ## 本地预览与发布
@@ -39,7 +39,8 @@ GitHub Pages 的发布源为 `main` 分支根目录，`.nojekyll` 保留纯静�
 | `atlas.js`、`atlas.css`、`crossing.css` | 地图切换、地点档案、年份筛选、时间线定位和长卷样式 |
 | `interludes.js`、`comics.js`、`export.js` | 补充剧情、幕次映射、逐幕阅读、长卷阅读与 JPG 导出 |
 | `app.js` | 搜索、阅读器、链接导航和默认关闭的环境音 |
-| `media/` | 插画、头像、海报和按需加载的 WebP 长图 |
+| `media/ink/SxxExx/NN.webp` | 逐幕分镜，集号和幕次从 01 开始，按需加载 |
+| `media/` | 人物头像、海报、地图、环境音和长图 |
 | `fonts/` | 本地字体子集和随附的 SIL Open Font License |
 
 ## 资料

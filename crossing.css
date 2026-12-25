@@ -27,26 +27,22 @@
 .spot-link[aria-current=location]{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .spot-link[data-value^="echo-"],.spot-link[data-value^="echo-"] svg:first-child{color:#98dfea}
 
-/* Each added scene is either a full-width plate or a two-panel cutaway. */
-.event-strip,.illustrated{container-type:inline-size}
-.cover-number,.plate-no{position:absolute;top:0;left:0;display:grid;place-items:center;background:#ffd297;color:#17181b;font:700 3.8cqw/1 Barlow,sans-serif;width:6.25%;height:11.8%;z-index:1}
-.cover-number.mint,.reverse .plate-no{background:#ade6de}
-.plate-no{box-shadow:2px 2px 0 #100f13;font-size:max(12px,3.8cqw)}
-.illustrated{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:926/426;border-radius:7px;touch-action:pan-y pinch-zoom}
-.illustrated.covered{aspect-ratio:2.52}
+/* Number and dialogue stay separate so neither can obscure the artwork. */
+.scene-art{position:relative;overflow:hidden;background:#0b0f15;aspect-ratio:896/424;border-radius:7px;touch-action:pan-y pinch-zoom;container-type:inline-size}
+.scene-art.covered{aspect-ratio:2.52}
+.scene-art .ink-art{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
 .comic-window .covered{margin-bottom:18px}
-.ink-art,.insert>.ink-person{position:absolute;height:100%;top:0;object-fit:cover}
-.ink-art{width:100%;left:0}
-.insert .ink-art{width:66%;clip-path:polygon(0 0,100% 0,88% 100%,0% 100%)}
-.insert>.ink-person{width:41%;right:0;clip-path:polygon(19% 0,100% 0,100% 100%,0 100%);object-position:50% 29%}
-.reverse.insert .ink-art{left:auto;right:0;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
-.reverse.insert>.ink-person{left:0;right:auto;clip-path:polygon(0 0,100% 0,81% 100%,0 100%)}
-.exchange{position:absolute;bottom:5%;left:3%;max-width:86%;display:flex;align-items:center;filter:drop-shadow(2px 3px 0 #05080d)}
-.reverse .exchange{left:auto;right:3%;flex-direction:row-reverse}
-.scenery .ink-person{height:10cqw;width:10cqw;object-fit:cover;object-position:center 25%;border:2px solid #171218;border-radius:50%;background:#1c2228}
-.balloon{font-size:clamp(12px,2.6cqw,21px);font-weight:600;line-height:1.5;background:#fff2d4;color:#1e1b1e;border:2px solid #171218;padding:.45em .9em;border-radius:.9em;max-width:65cqw;text-align:left;text-wrap:pretty}
-.balloon strong{color:#a22c23;margin-right:.7em;font-size:.82em}
-.scenery .balloon{margin:0 1cqw}
+.plate-no{position:absolute;top:0;left:0;display:grid;place-items:center;background:#ffd297;color:#17181b;font:700 max(13px,3.35cqw)/1 Barlow,sans-serif;width:6.2%;height:11%;box-shadow:2px 2px 0 #100f13}
+.reverse .plate-no{background:#ade6de}
+.line-of-dialogue{position:relative;isolation:isolate;width:fit-content;max-width:90%;margin:-9px 5% 0;background:#fff1d3;color:#191c22;border:2px solid #171217;border-radius:8px;box-shadow:2px 3px 0 #060b11;padding:.58em 1.1em;font-size:clamp(15px,1.45vw,18px);line-height:1.6;font-weight:600;text-wrap:pretty}
+.line-of-dialogue:before{content:"";position:absolute;top:-14px;left:1.8em;width:29px;height:15px;background:#fff1d3;clip-path:polygon(0 0,100% 100%,18% 100%)}
+.line-of-dialogue strong{font-size:.87em;color:#a32c20;margin-right:.8em}
+.line-of-dialogue.side-c{margin-inline:auto}
+.line-of-dialogue.side-c:before{display:none}
+.line-of-dialogue.side-r{margin-left:auto}
+.line-of-dialogue.side-r:before{left:auto;right:1.8em;transform:scaleX(-1)}
+.comic-window .line-of-dialogue{margin-bottom:19px}
+.line-of-dialogue+.lettering{padding-top:19px}
 .page-picker,.book-toolbar,.export-book,.expanded-controls button{display:flex;align-items:center;justify-content:center}
 .page-picker{position:relative;min-height:40px;border:1px solid #ffffff25;gap:14px;border-radius:6px;background:#1c222c;color:#f3e7d8;font:600 17px/1 Barlow,sans-serif;letter-spacing:1px}
 .page-picker:focus-within{outline:2px solid #ff7363}
@@ -71,7 +67,7 @@
 .book-title h3{margin-bottom:4px}
 .book-title p{font-size:14px;color:#adb4c0}
 .leaf{background:#10151d;border-bottom:5px solid #07090d}
-.leaf .event-strip,.leaf .illustrated{margin:0;border-radius:0}
+.leaf .illustrated{margin:0;border-radius:0}
 .lettering h4{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2vw,23px);margin-bottom:10px;color:#ffecce}
 .lettering h4 span{font:600 1.12em/1 Barlow,sans-serif;letter-spacing:1px;color:#ffa475;border-right:1px solid #f7b1875c;padding-right:12px}
 .leaf:nth-of-type(even) h4 span{color:#9fddd9}
@@ -100,7 +96,7 @@
   .lettering p{font-size:16px}
   .expanded-controls button{flex-basis:40px}
   .expanded-controls .return-scene{font-size:13px;flex-basis:80px}
-  .balloon{font-size:clamp(11px,3.25cqw,16px);padding:.4em .7em}
+
 }
 @media(prefers-reduced-motion:reduce){
   .other-side #veil i{animation:none}

@@ -46,7 +46,7 @@ window.createTimeline = function createTimeline({
       showFrame(getCurrent(),Number(e.target.value));
     });
     pane.addEventListener('touchstart',e=>{
-      origin=e.touches.length===1 && e.target.closest('.comic-window .event-strip:not(.teaser-strip),.comic-window .illustrated:not(.covered)') ? e.touches[0] : null;
+      origin=e.touches.length===1 && e.target.closest('.comic-window .illustrated:not(.covered)') ? e.touches[0] : null;
     },{passive:true});
     pane.addEventListener('touchend',e=>{
       if(!origin) return;

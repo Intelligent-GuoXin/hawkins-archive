@@ -5,7 +5,7 @@ window.Comics = (() => {
   // One position per panel. A voice outside the shot gets an untailored caption.
   const bubbleSide={
     S01E01:'--cc---c-cc--c--ccc',
-    S01E02:'-r-r--lr-r--r-c--lc',
+    S01E02:'-r-r--rr-r--l-c--lr',
     S01E03:'--rll---r--rl-c--r-',
     S01E04:'--rlrl------cr--rl',
     S01E05:'l--l-r---rl-c-l--rl',
@@ -69,16 +69,39 @@ window.Comics = (() => {
     if(index<0) throw Error('Missing comic scene '+m.key+' '+(m.chapter||m.scene));
     return index+1;
   }
-  // All entry points use the same permanent plate for a given episode and scene.
-  // A new revision keeps returning visitors' previews and downloads in sync.
-  const imagePath=(key,n)=>'media/ink/'+key+'/'+pad(n)+'.webp'+(key==='S01E01'?'':'?v=scene-2');
+  // A shared revision keeps the map, timeline, reader and JPG export in sync.
+  const revisions = {S01E01:'', S01E02:'?v=fort-1'};
+  const imagePath=(key,n)=>'media/ink/'+key+'/'+pad(n)+'.webp'+(revisions[key]??'?v=scene-2');
+  const artDescriptions = {
+    S01E02: [
+      '毯子搭的小窝前，小十一把手腕伸向迈克，指着上面的 011。',
+      '卢卡斯抱着胳膊，迈克竖起一根手指，示意他听听自己的主意。',
+      '迈克递来一块华夫饼，外套口袋里还露出另一块。',
+      '乔伊斯紧抓烧焦的听筒，霍珀低头查看损坏的地方。',
+      '老板把钱递给乔伊斯。柜台上放着威尔的照片和一部新电话。',
+      '小十一从衣柜里拨开衬衫，门外的迈克正挡着妈妈的视线。',
+      '门猛地关上，卢卡斯的手停在铜把手前，迈克回头望向小十一。',
+      '小十一抬手拦住卢卡斯，两人之间的桌上摆着电话。',
+      '餐馆里的老顾客指向后厨，霍珀摊开笔记本。',
+      '霍珀在排水管边蹲下，拈起挂在金属网上的一片布。',
+      '小十一捏住巫师棋子，掀起棋盘，露出漆黑的背面。',
+      '乔纳森伸手按下录音机的播放键，威尔笑着扶住耳机。',
+      '怪物棋子落在巫师身边，三个男孩俯身紧盯着棋盘。',
+      '南茜把手搭在芭珀肩上，芭珀握着方向盘，神情迟疑。',
+      '芭珀的手指被拉环划伤，南茜递来纸巾，身后泳池里水花四溅。',
+      '乔纳森藏身树丛，举起相机，对准远处的灯光。',
+      '录音机旁的墙面凸出巨大的手印和人形，乔伊斯惊得抬起手。',
+      '乔伊斯一手握住方向盘，一手放在车钥匙上，回望亮着灯的家。',
+      '芭珀独坐在跳水板上，池水泛起波纹，身后浮现一道黑影。'
+    ]
+  };
   function picture(key,n,locked=false,lazy=false) {
     const {title,speech,id,side}=list(key)[n-1];
     const dialogue=speech&&!locked ? '<div class="line-of-dialogue side-'+side+'"><strong>'+actor(id).name+'</strong>'+speech+'</div>' : '';
     const badge=locked?'':'<span class="plate-no">'+pad(n)+'</span>';
     return '<div class="illustrated scene-art'+(locked?' covered':'')+(n%2?' reverse':'')+'">'+
       '<img class="ink-art" width="896" height="424" '+(lazy?'loading="lazy" ':'')+
-      'src="'+imagePath(key,n)+'" alt="'+(locked?'漫画预览':title)+'">'+badge+'</div>'+dialogue;
+      'src="'+imagePath(key,n)+'" alt="'+(locked?'漫画预览':(artDescriptions[key]?.[n-1]||title))+'">'+badge+'</div>'+dialogue;
   }
   function selector(key,n,focus=0) {
     const panels=list(key);

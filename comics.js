@@ -5,7 +5,7 @@ window.Comics = (() => {
   // One position per panel. A voice outside the shot gets an untailored caption.
   const bubbleSide={
     S01E01:'--cc---c-cc--c--ccc',
-    S01E02:'-r-r--lr-l--r-c--lr',
+    S01E02:'-r-r--lr-r--r-c--lc',
     S01E03:'--rll---r--rl-c--r-',
     S01E04:'--rlrl------cr--rl',
     S01E05:'l--l-r---rl-c-l--rl',
@@ -14,13 +14,13 @@ window.Comics = (() => {
     S01E08:'r---rl-r-l--cc--l-r',
     S02E01:'-rc----c--rr----lcr',
     S02E02:'---ll---l-rlr-r---c',
-    S02E03:'--ll-l---l-rr----r',
+    S02E03:'--ll-l---l-lr----r',
     S02E04:'---ll----rl-r--l-l',
     S02E05:'--lc-rrr---l--l---c',
     S02E06:'-l-ll---l--lcl-l--l',
     S02E07:'---rrr--r----ll-lrl',
     S02E08:'---l--lr----ll-r-lr',
-    S02E09:'--l-cll--r-ll----ll',
+    S02E09:'--l-cll--l-ll----ll',
     S03E01:'-r-rl-l--rl-c--r',
     S03E02:'-l-rrl--lr-r--rc',
     S03E03:'r-l--ll-l--ll----c',
@@ -29,23 +29,23 @@ window.Comics = (() => {
     S03E06:'---ll-c--l-l-l---l',
     S03E07:'--lc-r----rl---cl',
     S03E08:'--l-c-r---r-lc---lr',
-    S04E01:'l--r-r-r--lrl----r',
-    S04E02:'---rl--ll-r---r-l',
+    S04E01:'l--l-r-l--lrl----r',
+    S04E02:'---rl--lc-r---r-l',
     S04E03:'---ll--r--rl-r--l',
-    S04E04:'--l--lll---l-l--ll-',
+    S04E04:'--r--lll---l-l--ll-',
     S04E05:'l--ll---l-lr--l--r',
-    S04E06:'----r-l-l--l-l--l-r',
+    S04E06:'----r-l-l--l-l--r-c',
     S04E07:'---llr----l-rl---ll-',
     S04E08:'l----l---l--ll---lr',
-    S04E09:'-r---ll----rc-l---c',
-    S05E01:'--lrl--r-l--rr-----l',
-    S05E02:'--rl---lrl-l--l---rl',
-    S05E03:'---rl-l-r--rl--r---r',
+    S04E09:'-r---lc----lc-l---c',
+    S05E01:'--lrl--r-l--rl-----l',
+    S05E02:'--ll---lrl-l--l---rl',
+    S05E03:'---rl-l-r--rl--r---c',
     S05E04:'r---ll-l---r-l-l---l',
     S05E05:'-l---l-l-r---rl---ll',
-    S05E06:'--ll-l--r---rl-l--rl',
-    S05E07:'----lr-----r-rl--l-r',
-    S05E08:'l-l---rr---lr---r-r-',
+    S05E06:'--lc-l--r---rl-l--rc',
+    S05E07:'----ll-----r-rl--l-l',
+    S05E08:'l-l---lr---ll---l-l-',
   };
   const actor = id => window.ARCHIVE.characters.find(c=>c.id===id);
   const pad = n => String(n).padStart(2,'0');
@@ -70,7 +70,8 @@ window.Comics = (() => {
     return index+1;
   }
   // All entry points use the same permanent plate for a given episode and scene.
-  const imagePath=(key,n)=>'media/ink/'+key+'/'+pad(n)+'.webp';
+  // A new revision keeps returning visitors' previews and downloads in sync.
+  const imagePath=(key,n)=>'media/ink/'+key+'/'+pad(n)+'.webp'+(key==='S01E01'?'':'?v=scene-2');
   function picture(key,n,locked=false,lazy=false) {
     const {title,speech,id,side}=list(key)[n-1];
     const dialogue=speech&&!locked ? '<div class="line-of-dialogue side-'+side+'"><strong>'+actor(id).name+'</strong>'+speech+'</div>' : '';
